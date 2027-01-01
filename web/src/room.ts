@@ -33,7 +33,7 @@ const STOPS: Record<number, Stop> = {
   1009: { text: 'Сервер не принял сообщение', button: 'Подключиться снова' },
   4400: { text: 'Сервер не принял сообщение', button: 'Подключиться снова' },
   4403: { text: 'В комнате уже 10 человек', button: 'Попробовать ещё раз' },
-  4404: { text: 'Комнаты больше нет. Она удаляется через 10 минут без людей и при перезапуске сервера', button: 'На главную', home: true },
+  4404: { text: 'Такой комнаты нет. Комнаты временные: исчезают через 10 минут без людей или когда сервер засыпает и перезапускается.', button: 'Создать новую комнату', home: true },
   4409: { text: 'Комната открыта в другой вкладке', button: 'Продолжить здесь' },
   4426: { text: 'Вышла новая версия. Обнови страницу', button: 'Обновить' },
 }
@@ -100,11 +100,14 @@ const LAYOUT = `
       <div class="cursors" aria-hidden="true"></div>
       <div class="tip" aria-hidden="true" hidden></div>
       <button type="button" class="whole" hidden>Весь холст</button>
-      <div class="notice" hidden><p></p><button class="primary" type="button"></button></div>
+      <div class="notice" hidden><p></p><button class="keep" type="button" hidden>${icon('save')}Скачать PNG</button><button class="primary" type="button"></button></div>
       <div class="undone" role="status" hidden>Бабл удалён <button type="button">Вернуть</button></div>
       <div class="toast" role="status"></div>
     </div>
   </div>`
+
+/** Комната пропала, но рисунок ещё на экране. */
+const GONE = 'Комната пропала: сервер заснул или перезапустился, а комнаты он хранит только в памяти. Твой рисунок пока на экране, скачай его, прежде чем закрыть вкладку.'
 
 /** Чаще слать курсор незачем: у остальных он движется плавно сам. */
 const CURSOR_MS = 50
@@ -383,8 +386,10 @@ export function showRoom(app: HTMLElement, code: string): void {
       cursors.clear()
       status('Нет связи', false)
       const stop = STOPS[closeCode]!
-      notice.querySelector('p')!.textContent = stop.text
-      const button = notice.querySelector('button')!
+      const rescue = closeCode === 4404 && !(board.empty && queue.bubbles.length === 0)
+      notice.querySelector('p')!.textContent = rescue ? GONE : stop.text
+      notice.querySelector<HTMLElement>('.keep')!.hidden = !rescue
+      const button = notice.querySelector<HTMLButtonElement>('.primary')!
       button.textContent = stop.button
       button.onclick = () => {
         if (stop.home) location.assign('/')
@@ -499,16 +504,17 @@ export function showRoom(app: HTMLElement, code: string): void {
       return ready ? { ...s, ready } : s
     }), queue.bubbles))
   })
-  const save = find<HTMLButtonElement>('.save')
-  save.addEventListener('click', async () => {
-    save.disabled = true
+  const save = find<HTMLButtonElement>('.save'), keep = find<HTMLButtonElement>('.keep')
+  const download = async () => {
+    save.disabled = keep.disabled = true
     try {
       await savePicture(queue)
     } catch {
       toast('Не получилось сохранить картинку. Попробуй ещё раз.')
     }
-    save.disabled = false
-  })
+    save.disabled = keep.disabled = false
+  }
+  for (const b of [save, keep]) b.addEventListener('click', () => void download())
   // После нажатия мышью фокус на кнопке не нужен: пробел должен двигать холст.
   app.addEventListener('click', (e) => {
     if (e.detail > 0) (e.target as Element).closest('button')?.blur()

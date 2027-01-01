@@ -17,6 +17,8 @@ export interface ConnectionHandlers {
 const SILENCE_MS = 25_000
 const CONNECT_SILENCE_MS = 10_000
 const PING_MS = 2_000
+/** Бесплатный хостинг усыпляет сервер через 15 минут тишины, и комнаты пропадают. */
+const KEEP_MS = 5 * 60_000
 
 /** Одно соединение с комнатой: от hello до закрытия. */
 export class Connection {
@@ -31,6 +33,7 @@ export class Connection {
   private over = false
   private heard = Date.now()
   private readonly watch: number
+  private readonly keep: number
   private ping = 0
   private alive = () => {}
 
@@ -44,6 +47,10 @@ export class Connection {
     this.watch = setInterval(() => {
       if (Date.now() - this.heard > (this.ready ? SILENCE_MS : CONNECT_SILENCE_MS)) this.finish(1006)
     }, 1000)
+    // Скрытая вкладка молчит: пусть сервер спит, если на рисунок никто не смотрит.
+    this.keep = setInterval(() => {
+      if (this.ready && document.visibilityState === 'visible') this.send({ t: 'ping' })
+    }, KEEP_MS)
   }
 
   send(m: ClientMsg): void {
@@ -63,6 +70,7 @@ export class Connection {
     if (this.over) return
     this.over = true
     clearInterval(this.watch)
+    clearInterval(this.keep)
     clearTimeout(this.ping)
     this.ws.close()
     this.on.closed(code)

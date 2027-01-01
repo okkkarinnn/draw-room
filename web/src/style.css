@@ -113,6 +113,7 @@ button { cursor: pointer; touch-action: manipulation; }
   font: 400 clamp(3rem, 6.4vw, 6rem) / 0.98 'Dela Gothic One', 'Golos Text', sans-serif;
 }
 .intro p { max-width: 27em; font-size: 1.125rem; font-weight: 500; }
+.intro .fleeting { max-width: 29em; font-size: 0.95rem; line-height: 1.35; }
 .intro .error { min-height: 1.5em; font-size: 1rem; font-weight: 700; }
 .home :focus-visible { outline-color: var(--ink); }
 .page { fill: var(--paper); }
@@ -149,14 +150,16 @@ button { cursor: pointer; touch-action: manipulation; }
   .sheets span { padding-inline: 5px; }
   .intro .error:empty { min-height: 0; }
   .comic { align-self: stretch; }
-  .scene { max-height: 48dvh; }
+  .intro .fleeting { font-size: 0.875rem; }
+  .scene { max-height: max(220px, 100dvh - 490px); }
 }
 @media (max-height: 520px) and (min-aspect-ratio: 1/1) {
   .home { padding-block: 14px; grid-template-columns: 1fr 1fr; gap: 28px; }
   .intro { gap: 10px; }
   .home h1 { font-size: 2.4rem; }
   .intro p { font-size: 0.9rem; line-height: 1.35; }
-  .intro .error { min-height: 0; }
+  .intro .fleeting { font-size: 0.8rem; }
+  .intro .error:empty { display: none; }
   .sheets legend { margin-bottom: 10px; line-height: 1.2; }
   .sheets label { font-size: 13px; gap: 0; }
   .primary { padding: 9px 20px; }
@@ -548,6 +551,9 @@ button { cursor: pointer; touch-action: manipulation; }
   text-align: center;
   font-weight: 600;
 }
+/* Здесь может лежать единственная копия рисунка: скачать важнее, чем начать новый */
+.room .keep { display: flex; min-height: 48px; padding: 0 22px; gap: 8px; align-items: center; border: 3px solid var(--ink); border-radius: 12px; background: var(--yellow); font-weight: 700; }
+.keep .icon { width: 22px; }
 .toast {
   position: absolute;
   bottom: 16px;

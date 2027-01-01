@@ -40,6 +40,7 @@ export function showHome(app: HTMLElement): void {
             <label><input type="radio" name="sheet" value="${sheet}"${i ? '' : ' checked'} />${thumbnail(sheet)}<span>${name}</span></label>`).join('')}
         </fieldset>
         <button class="primary" type="submit">Создать комнату</button>
+        <p class="fleeting">Комнаты временные и могут исчезнуть. Закончишь рисовать — сохрани PNG или видео.</p>
         <p class="error" role="alert"></p>
       </form>
       <div class="comic"></div>

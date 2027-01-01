@@ -34,6 +34,8 @@ export class Link {
   private stable = 0
   private quiet = 0
   private stopped = false
+  /** Сервер ушёл, пока вкладка была скрыта: подключимся, когда её откроют. */
+  private resting = false
   /** Проверяем связь после сна: если она мертва, подключаемся без паузы. */
   private waking = false
   private readonly open: (on: ConnectionHandlers) => Connection
@@ -55,7 +57,7 @@ export class Link {
 
   /** Подключается сейчас: первый раз, по кнопке или после остановки. */
   connect(): void {
-    this.stopped = false
+    this.stopped = this.resting = false
     clearTimeout(this.retry)
     this.retry = 0
     const old = this.current
@@ -88,13 +90,19 @@ export class Link {
       return
     }
     this.quiet ||= setTimeout(() => this.on.waiting(), QUIET_MS)
+    if (code === 1001 && document.visibilityState === 'hidden') {
+      // Сервер засыпает или перезапускается. Попытка тут же разбудила бы его зря.
+      this.resting = true
+      return
+    }
     this.retry = setTimeout(() => this.connect(), this.waking ? 0 : retryDelay(this.attempt++))
     this.waking = false
   }
 
   private wake(): void {
     if (this.stopped) return
-    if (this.retry) this.connect()
+    if (this.resting && document.visibilityState === 'hidden') return
+    if (this.retry || this.resting) this.connect()
     else if (this.current?.ready) {
       this.waking = true
       this.current.check(() => (this.waking = false))
