@@ -1,0 +1,10 @@
+# В образ попадает только то, что перечислено здесь
+*
+!go.mod
+!go.sum
+!main.go
+!internal
+!web
+!docs/protocol.md
+web/node_modules
+web/dist

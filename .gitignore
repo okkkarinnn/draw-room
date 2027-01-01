@@ -1,0 +1,20 @@
+# Исполняемые файлы
+*.exe
+*.exe~
+/draw-room
+*.test
+*.out
+
+# Клиент: зависимости и сборка.
+# .gitkeep нужен, чтобы сервер компилировался и без собранного клиента.
+node_modules/
+/web/dist/*
+!/web/dist/.gitkeep
+*.tsbuildinfo
+
+# Секреты и локальные настройки
+.env
+.env.*
+!.env.example
+
+*.log
